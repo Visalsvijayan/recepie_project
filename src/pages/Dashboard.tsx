@@ -1,0 +1,15 @@
+import { useEffect, useState } from 'react'
+import Navbar from '../components/Navbar'
+import RecipeCard from '../components/RecipeCard'
+import type { Recipe, RecipesResponse } from '../types'
+import { Link } from 'react-router-dom'
+
+export default function Dashboard() {
+  const [recipes, setRecipes] = useState<Recipe[]>([])
+  const [loading, setLoading] = useState(true)
+  useEffect(() => { fetch('https://dummyjson.com/recipes?limit=4').then(r=>{if(!r.ok) throw new Error('Could not load recipes'); return r.json() as Promise<RecipesResponse>}).then(d=>setRecipes(d.recipes)).catch(console.error).finally(()=>setLoading(false)) }, [])
+  return <><Navbar /><main className="mx-auto max-w-7xl px-5 py-10"><div className="mb-8 flex flex-wrap items-end justify-between gap-4"><div><p className="font-semibold text-orange-600">MONDAY, MADE DELICIOUS</p><h1 className="mt-2 text-3xl font-black text-ink sm:text-4xl">Welcome, Student! <span>👋</span></h1><p className="mt-2 text-stone-500">Ready to make something wonderful today?</p></div><Link to="/recipes" className="rounded-full bg-ink px-5 py-3 text-sm font-bold text-white hover:bg-orange-600">Explore all recipes →</Link></div>
+    <section className="relative mb-12 overflow-hidden rounded-[2rem] bg-[#293b2d] px-7 py-12 text-white sm:px-12 sm:py-16"><div className="relative z-10 max-w-xl"><span className="rounded-full bg-white/15 px-4 py-2 text-xs font-bold uppercase tracking-widest">Your daily dose of delicious</span><h2 className="mt-6 text-4xl font-black leading-tight sm:text-5xl">A world of flavour, <span className="text-orange-300">one recipe</span> at a time.</h2><p className="mt-4 max-w-md text-white/75">Discover easy-to-follow recipes, explore new cuisines and bring joy back to your kitchen.</p><Link to="/recipes" className="mt-7 inline-flex rounded-full bg-orange-500 px-6 py-3 font-bold text-white hover:bg-orange-600">Find a recipe <span className="ml-2">↗</span></Link></div><div className="pointer-events-none absolute -right-10 -top-16 hidden text-[22rem] opacity-20 md:block">🥗</div><div className="absolute -bottom-24 right-24 h-64 w-64 rounded-full border-[35px] border-white/5" /></section>
+    <section><div className="mb-6 flex items-end justify-between"><div><p className="text-sm font-bold uppercase tracking-widest text-orange-600">Handpicked for you</p><h2 className="mt-1 text-2xl font-black text-ink">Featured recipes</h2></div><Link to="/recipes" className="text-sm font-bold text-orange-700">See all →</Link></div>{loading ? <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">{[1,2,3,4].map(n=><div key={n} className="h-80 animate-pulse rounded-3xl bg-orange-100" />)}</div> : <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">{recipes.map(recipe=><RecipeCard key={recipe.id} recipe={recipe}/>)}</div>}</section>
+    </main><footer className="mt-16 border-t border-orange-100 py-8 text-center text-sm text-stone-400">Made with ♥ for curious home cooks · Recipe Explorer</footer></>
+}
